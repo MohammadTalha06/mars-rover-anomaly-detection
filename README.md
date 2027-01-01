@@ -18,6 +18,24 @@ The code is in two folders. `onboard` runs on the rover while it drives. It comp
 
 `offboard` runs on a normal computer after the drive. It removes crops that are obviously just ground, puts the crops of the same object together, asks Gemini what each object is, and then makes the maps and the PDF.
 
+```mermaid
+flowchart TB
+    subgraph on["onboard: every frame"]
+        A[Camera frame] --> B["Unlike the ground?<br>DINOv3"]
+        A --> C["Sticking up into the sky?<br>SegFormer"]
+        B --> D[Drop marker posts and empty sky]
+        C --> D
+        D --> E[Score with six checks]
+        E --> F[Save crop, score and position]
+    end
+    subgraph off["offboard: after the drive"]
+        G["Drop obvious ground<br>MobileCLIP"] --> H[Merge sightings of the same object]
+        H --> I["Name and describe<br>Gemini"]
+        I --> J[Maps and PDF]
+    end
+    F --> G
+```
+
 I moved the naming to after the drive because the versions that tried to name things on the rover kept making stuff up. Afterwards you can use a bigger model and take your time, and someone can look through the crops too.
 
 There's more detail in [docs/how-it-works.md](docs/how-it-works.md).
