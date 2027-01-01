@@ -1,7 +1,7 @@
 """Writes how a report was made to provenance.jsonl.
 
 Which code, which settings, which stages, which onboard version, how many calls.
-It exists because we once had a PDF and nobody could say what produced it.
+We once had a PDF and couldn't tell which version made it, so now it's logged.
 """
 import dataclasses
 import json
