@@ -1,8 +1,8 @@
-"""Does the outline look man-made? Straight, round, smooth or symmetric.
+"""Shape check: straight, round, smooth or symmetric outlines score higher.
 
-Helps plain shapes (sphere, cube) that DINOv3 scores low. A low score proves
-nothing, because a wrench is as irregular as a rock. So 0.5 means "no opinion"
-and the low end is softened.
+Helps plain shapes (sphere, cube) that DINOv3 scores low. A low score doesn't
+mean much, since a wrench is as irregular as a rock. So 0.5 is neutral and the
+low end is softened.
 """
 import cv2
 import numpy as np

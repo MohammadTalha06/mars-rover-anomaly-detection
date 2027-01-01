@@ -1,7 +1,6 @@
 """Stage 6: the PDF. One page of findings, then one page per landmark.
 
-It only lays out what earlier stages worked out. Missing data is shown as
-missing.
+Only does the layout, nothing is calculated again here.
 """
 import os
 from datetime import datetime

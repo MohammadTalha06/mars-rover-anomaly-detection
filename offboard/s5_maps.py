@@ -1,7 +1,7 @@
 """Stage 5: draw the overview map and one small map per landmark.
 
-Landmarks are numbered the same way as in the PDF. Something with no known
-position is left out and listed, never drawn at a guessed spot.
+Landmarks are numbered the same way as in the PDF. Anything
+without a position is left off the map and listed instead.
 """
 import os
 

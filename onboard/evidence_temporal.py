@@ -1,4 +1,4 @@
-"""Has this region been flagged before, in about the same place?
+"""Time check: was something flagged in about the same place before.
 
 Keeps a simple list of tracks. Camera views are separate, so each camera gets
 its own tracker.

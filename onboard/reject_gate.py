@@ -1,4 +1,4 @@
-"""Optional last filter: does MobileCLIP think this crop is just ground?
+"""Optional last filter that drops crops MobileCLIP thinks are just ground.
 
 OFF by default. With a margin of 0.05 it deleted the drill and the gold
 cylinder. 0.20 lost nothing real in testing, but nobody has measured how much

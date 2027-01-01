@@ -1,7 +1,7 @@
 """Stage 0: collect the rover's output into one manifest.
 
 Crops are matched to their records, and the driven path and the onboard run log
-are copied in. A record without its crop is kept and marked, not hidden.
+are copied in. A record without its crop is kept and marked.
 """
 import glob
 import json
@@ -17,7 +17,7 @@ def run_dir(run_name):
 
 
 def write_json(obj, path):
-    """Write to a temporary file first, so a crash can't leave half a file."""
+    """Goes through a temporary file so a crash doesn't leave half a file."""
     tmp = path + '.tmp'
     with open(tmp, 'w') as f:
         json.dump(obj, f, indent=2)

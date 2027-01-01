@@ -1,4 +1,4 @@
-"""Is this one separate thing in calm surroundings?
+"""Context check: is it a single thing with calm ground around it.
 
 Looks at the anomaly grid: a small hot spot in quiet terrain scores high, part
 of a large messy area scores low. This is what kept the wrench.

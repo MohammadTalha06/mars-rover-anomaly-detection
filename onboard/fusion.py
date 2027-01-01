@@ -1,6 +1,6 @@
 """Combines the six checks into one score.
 
-It is a weighted average, not a product, so one zero can't delete a real
+It's a weighted average. With a product, one zero would delete a real
 object. A check that couldn't measure anything is left out and the others share
 its weight.
 """
@@ -17,7 +17,7 @@ def normalise_appearance(raw_distance):
 def _temporal_eligible(geometry, temporal_age):
     """Being seen again only counts if the shape also looks unusual.
 
-    Otherwise a rock or a rendering glitch confirms itself just by staying put.
+    Otherwise a rock or a rendering glitch gets a higher score just by staying there.
     """
     if temporal_age < cfg.temporal_grace:
         return False, 'in_grace_period'
@@ -42,8 +42,8 @@ def fuse(appearance, geometry, temporal, texture, context, colour,
     }
     if calibrator is not None:
         calibrated = {k: calibrator.calibrate(k, v) for k, v in raw.items()}
-        # Calibration may lift a detection some check already liked. It may not
-        # invent one: a plain patch of sky once became the top result of a run.
+        # Only calibrate if at least one check gave a real score. Without this a
+        # plain patch of sky once became the top result of a run.
         raw_measured = [v for v in raw.values() if v is not None]
         if raw_measured and max(raw_measured) < cfg.calib_guard_raw_floor:
             calibrated = dict(raw)

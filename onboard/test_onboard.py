@@ -1,8 +1,8 @@
 """Tests for the onboard half. Run with: pytest
 
 No model downloads are needed. A tiny random DINOv3 stands in for the real one,
-so these prove the code runs and the rules hold. They don't prove it finds
-real objects, which needs the real weights and real frames.
+so this only checks that the code works. Whether it finds real objects has to
+be tested with the real weights and frames.
 """
 import json
 import math
@@ -50,7 +50,7 @@ def models():
     return Models(tf.DINOv3ViTModel(small).eval(), 'cpu')
 
 
-# ── Fusion ────────────────────────────────────────────────────────────────
+# Fusion
 
 def test_wrench_is_kept_because_of_context():
     # These are the scores the real wrench got.
@@ -97,7 +97,7 @@ def test_calibrator_ranks_against_recent_scores():
     assert cal.calibrate('a', None) is None
 
 
-# ── Single checks ─────────────────────────────────────────────────────────
+# Single checks
 
 def test_shape_check_has_no_opinion_without_an_outline():
     rng = np.random.default_rng(0)
@@ -127,7 +127,7 @@ def test_boxes_merge_only_when_they_are_one_object():
     assert len(box_utils.merge_nearby_boxes(big, total)) == 2
 
 
-# ── Sky ───────────────────────────────────────────────────────────────────
+# Sky
 
 def test_empty_sky_is_dropped_but_a_dish_against_it_is_kept():
     torch = pytest.importorskip('torch')
@@ -159,7 +159,7 @@ def test_sky_map_is_reused_only_in_live_mode():
     assert horizon_model._LIVE_MODE is False
 
 
-# ── Position ──────────────────────────────────────────────────────────────
+# Position
 
 SIZE = (640, 480)
 ORIGIN = {'x': 0.0, 'y': 0.0, 'yaw': 0.0}
@@ -199,7 +199,7 @@ def test_shipped_camera_settings_are_possible():
     assert object_position.check_geometry() == []
 
 
-# ── Ground filter ─────────────────────────────────────────────────────────
+# Ground filter
 
 def test_ground_filter_keeps_everything_when_off():
     dets = [{'bbox': (0, 0, 9, 9), 'confidence': 0.5}]
@@ -218,7 +218,7 @@ def test_ground_filter_margin_and_protection(monkeypatch):
     assert [d['bbox'] for d in dropped] == [2]
 
 
-# ── Markers, on a real simulator frame ────────────────────────────────────
+# Markers, on a real simulator frame
 
 def test_markers_in_a_real_frame():
     """Two posts (5 and 6) are visible, but they are small. One pass reads only
@@ -241,7 +241,7 @@ def test_marker_distance_uses_the_real_field_of_view():
     assert (K[0, 2], K[1, 2]) == (640, 360)
 
 
-# ── Whole runs ────────────────────────────────────────────────────────────
+# Whole runs
 
 def read_jsonl(path):
     return [json.loads(line) for line in Path(path).read_text().splitlines()]

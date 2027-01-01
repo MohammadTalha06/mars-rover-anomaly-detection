@@ -1,7 +1,7 @@
-"""The memory of what normal ground looks like.
+"""Stores what normal ground looks like.
 
-It is a pile of feature vectors from patches of terrain. A new patch is scored
-by how far it is from its closest matches in the pile.
+Holds DINOv3 features from patches of terrain. A new patch is scored by how far
+it is from its closest matches.
 
 For the first `bank_warmup_frames` frames it only learns. After that it accepts
 new patches only if they already look very normal, so slow changes in light are

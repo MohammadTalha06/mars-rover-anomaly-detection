@@ -1,6 +1,6 @@
-"""Is the colour unusual compared with the ground around it?
+"""Colour check: compares the box with the ground around it.
 
-DINOv3 was trained to ignore colour, so this adds something new. It uses LAB,
+DINOv3 was trained to ignore colour, so it's checked here. Uses LAB,
 because the ground is nearly grey and hue is just noise there. Distance is
 measured against the spread of the surrounding pixels (Mahalanobis).
 """

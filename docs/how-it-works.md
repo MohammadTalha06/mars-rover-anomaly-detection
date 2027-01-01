@@ -1,73 +1,68 @@
-# How it works, and why
+# How it works
 
-## Onboard: finding
+## On the rover
 
 ### Learning the ground
 
-Each frame is cut into a 38 x 38 grid, and DINOv3 turns every patch into a list of numbers describing how it looks. DINOv3 was trained without labels, so it has no idea what a hammer is. It is just good at telling surfaces apart.
+Every frame is split into a 38 x 38 grid. DINOv3 turns each square into a list of numbers that describes how it looks. It was trained without labels so it doesn't know what a hammer is, but it's very good at telling one surface from another.
 
-For the first 20 frames the detector only collects patches of ground. After that, each new patch is compared with the collection. Close match: ground. No match: something else.
+For the first 20 frames the code just collects squares of ground. After that it compares every new square with the ones it collected, and if nothing in there is similar, it gets marked.
 
-Two rules keep the collection clean:
+It keeps learning a little after those 20 frames, because the light changes, but only from squares that already look very normal. It also never learns from inside a box it has marked. Before I added that, an object that stayed in view for long enough was slowly learned as ground and then disappeared.
 
-- After those 20 frames, a patch is only added if it already looks very normal. Slow changes in light get in, objects don't.
-- Patches inside a flagged box are never added. Without this, an object the rover looks at for a while slowly becomes "normal" and disappears. That happened.
+Each camera has its own collection. They used to share one, but the rear camera sees different ground than the front one and it ended up reporting plain ground for a whole run.
 
-Each camera has its own collection. The rear camera sees different ground from the front one, and when they shared one, the rear camera reported plain ground for the whole run.
+### Things in front of the sky
 
-### The second finder
+The hammer, the wrench and the dish kept getting missed when they were in front of the sky. I think it's because a dark shape on a bright sky has almost no texture, and texture is mostly what DINOv3 goes by.
 
-The hammer, the wrench and the dish kept being missed when they stood against the sky. My best explanation is that a dark shape on a bright sky has almost no texture, and texture is what DINOv3 compares.
+So there is a second check, which finds the sky and marks anything that sticks up into it. It gives a lot of false alarms since hills stick up too. I kept it anyway, because in our tests the hammer was never found without it.
 
-So there is a second check that ignores texture completely: find the sky, and flag anything sticking up into it. It makes a lot of false alarms, because hills stick up too. But in testing it was the only reason the hammer was found at all, so it stays.
+### Scoring
 
-### Six checks
+Both of these mark too much, so every box then gets scored on six things:
 
-Both finders flag too much on purpose. Then each box gets six scores.
-
-| Check | Weight | The question |
+| Check | Weight | What it looks at |
 |---|---|---|
-| Appearance | 0.30 | How unlike the ground is it? |
-| Context | 0.30 | Is it one separate thing in calm surroundings? |
-| Time | 0.15 | Was it there in earlier frames too? |
-| Texture | 0.15 | Is its surface different from what's around it? |
-| Shape | 0.10 | Does the outline look man-made? |
-| Colour | 0.075 | Is the colour unusual for this spot? |
+| Appearance | 0.30 | how different it is from the ground |
+| Context | 0.30 | if it's a single thing with calm ground around it |
+| Time | 0.15 | if it was there in earlier frames |
+| Texture | 0.15 | if the surface is different from what's around it |
+| Shape | 0.10 | if the outline looks man-made |
+| Colour | 0.075 | if the colour is unusual for that spot |
 
-They are averaged, not multiplied. With multiplication a single zero deletes a real object, and "time" is always zero the first time something is seen.
+The final score is a weighted average. Multiplying them doesn't work, because then one zero removes the object, and the time score is always zero the first time something is seen.
 
-Three details that took a while to get right:
+A few things I had to fix in the scoring:
 
-- **"I couldn't measure it" is not "no".** An early bug gave a 0 when no outline was found, so the shape check voted against every real tool. Now it is 0.5.
-- **Staying in place proves nothing.** A rock is also still there in the next frame. Time only counts if the shape looks unusual too.
-- **Colour uses LAB, not HSV.** The ground is almost grey, and the hue of grey is noise.
+- If the shape check couldn't find an outline it used to give 0, so it was voting against all the real tools. It gives 0.5 now.
+- A rock is also still there in the next frame, so the time score only counts when the shape looks unusual as well.
+- Colour is compared in LAB instead of HSV, because the ground is nearly grey and the hue of grey is basically random.
 
-### Where is it?
+### Getting a position
 
-There is no depth camera, so the position comes from geometry. Assume the bottom of the box touches flat ground. The lower it is in the image, the closer it is. Add the rover's own position and you have a point on the map.
+We didn't use a depth sensor, so the position is worked out from the image. It assumes the bottom of the box is on flat ground, and then the lower it is in the image the closer it must be. Together with the rover's own position that gives a point on the map.
 
-The yard isn't flat, so this is rough. When the geometry doesn't work out, for example for anything above the horizon, it gives no position rather than a wrong one.
+The yard isn't flat so this is only rough. If something is above the horizon it can't be worked out at all, and then no position is saved.
 
-## Offboard: identifying
+## After the drive
 
-### Merging sightings
+### Grouping the crops
 
-The rover sees the same object dozens of times. Two crops are treated as the same object if they could be in the same place **and** look alike. Both have to agree. A hammer lying next to a marker post is in the same place but doesn't look like it, and two marker posts look the same but aren't in the same place.
+The rover takes dozens of crops of the same object. Two crops are put together if they look alike and could also be in the same place. It needs both, because all marker posts look the same, and a hammer can be lying right next to one.
 
-Whole groups are compared, not single crops. The older version linked crops like a chain, so A joined C because both were similar to B. On a real run that pulled the dish and the hammer into one group of more than 1,300 crops.
+It compares whole groups with each other. The older version went crop by crop, so if A was similar to B and B was similar to C, all three ended up together even if A and C were different things. On one real run that put the dish and the hammer in one group with more than 1,300 crops.
 
 ### Naming
 
-One good crop per object, plus up to two other views, goes to Gemini. It has to choose: object, marker post, terrain or unsure. The prompt tells it that not being sure is better than a confident wrong name, and that one photo can contain several things.
+One good crop per object goes to Gemini, with up to two other views. It can answer object, marker post, terrain or unsure. The prompt tells it that unsure is fine, and that there can be more than one thing in a photo.
 
-If the answer is "nothing here", it is asked once more. Its answers vary, and the same crop can come back different. A wooden board we had confirmed by eye was dismissed about one time in five.
+If it says there's nothing there, it gets asked again. It doesn't always give the same answer for the same crop. There was a wooden board that we had checked ourselves, and it dismissed that about one time in five.
 
-### The report
+### The PDF
 
-The PDF only lays out what the earlier steps worked out. It used to recalculate things by itself, and then the report and the data disagreed.
+The PDF step only does the layout now. It used to calculate some things again by itself and then the report didn't match the data.
 
-## The rule behind most of this
+## Why there are so many false alarms
 
-**Missing a real object is worse than a false alarm.** A false alarm can be thrown out later. Something the rover never saved is gone.
-
-The wrench is the reason I held on to this. It shows up in exactly one frame. Almost every setting that looked good because it removed false alarms would also have removed the wrench.
+Mostly because I left them in. You can remove a false alarm later, but if the rover never saved something there's nothing to go back to. The wrench is in one frame out of 781, and almost every setting that gave a cleaner result would also have removed the wrench.

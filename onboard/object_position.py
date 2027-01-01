@@ -5,8 +5,7 @@ the image gives the distance, its left-right position gives the direction, and
 the rover's own position does the rest.
 
 The cameras are level, so the horizon is in the middle of the image. A box that
-ends above the middle never meets the ground and gets no position. No answer is
-better than a wrong one.
+ends above the middle never meets the ground and gets no position.
 """
 import math
 

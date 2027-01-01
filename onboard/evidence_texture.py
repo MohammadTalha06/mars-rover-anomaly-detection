@@ -1,4 +1,4 @@
-"""Is the surface inside the box different from the ground around it?
+"""Texture check: compares the surface in the box with the ground around it.
 
 Compares the amount of fine detail, and which way the edges run.
 """
