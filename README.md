@@ -1,6 +1,6 @@
 # Mars rover anomaly detection
 
-This is my part of the software challenge for joining CRISS, my robotics club, in summer 2026. You get a simulated Mars yard with a rover in it, and there are things lying around that shouldn't be there. The rover has to find them, and at the end you hand in a PDF about what it found.
+This is my part of the Criss Robotics Club Probation Challenge. You get a simulated Mars yard with a rover in it, and there are things lying around that shouldn't be there. The rover has to find them, and at the end you hand in a PDF about what it found.
 
 ![The rover in the simulated Mars yard](images/rover-in-gazebo.jpg)
 
