@@ -1,12 +1,10 @@
 """Stage 2: group crops that show the same object.
 
-The rover sees one object dozens of times. Two questions decide whether two
-crops belong together: could they be in the same place, and do they look alike?
+Two crops go together if they look alike and could be in the same place.
 
-Groups are compared as a whole (average linkage). The first version joined
-crops in chains: if A matched B and B matched C, then A and C were joined even
-if they had nothing in common. On a real run that pulled the dish and the
-hammer into one group of over 1,300 crops.
+Uses average linkage, so whole groups are compared. The old version joined
+anything that matched one crop in the group, and on a real run the dish and the
+hammer ended up in the same group of over 1,300 crops.
 """
 import os
 
