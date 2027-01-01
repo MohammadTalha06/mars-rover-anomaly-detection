@@ -1,0 +1,9 @@
+# ROS 2 and cv_bridge are only needed for --live, and come with ROS.
+torch
+torchvision
+transformers>=4.56      # first version with DINOv3
+opencv-python>=4.7      # the ArUco API changed in 4.7
+numpy
+pillow
+open_clip_torch         # only if reject_gate_enabled is on
+pytest
