@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Config:
-    # ── Features ──────────────────────────────────────────────────────────
+    # Features
     dino_model_id: str = 'facebook/dinov3-vits16-pretrain-lvd1689m'
     patch: int = 16
     size: int = 608                     # 608 / 16 = a 38 x 38 grid
@@ -18,11 +18,11 @@ class Config:
         assert self.size % self.patch == 0
         return self.size // self.patch
 
-    # ── Is a patch unfamiliar? ────────────────────────────────────────────
+    # Is a patch unfamiliar?
     candidate_thresh: float = 0.12      # low on purpose, later checks clean up
     topk: int = 5
 
-    # ── Terrain bank ──────────────────────────────────────────────────────
+    # Terrain bank
     bank_warmup_frames: int = 20
     bank_update_max: float = 0.20       # most unfamiliar patch learned in warm-up
     bank_trickle_max: float = 0.08      # the same limit after warm-up, much stricter
@@ -31,14 +31,14 @@ class Config:
     save_terrain_bank: bool = True      # saved at the end of a run, for inspection
     bank_dump_max: int = 4000
 
-    # ── Patches to boxes ──────────────────────────────────────────────────
+    # Patches to boxes
     min_box_area: int = 1500            # tested: 1800 starts losing the hammer
     max_box_frac: float = 0.45
     dilate_px: int = 23
     merge_gap_px: int = 30
     merge_max_expansion: float = 2.0    # stops two objects becoming one box
 
-    # ── The six checks. Weights are rescaled, they need not add up to 1 ───
+    # The six checks. Weights are rescaled, they need not add up to 1
     w_appearance: float = 0.30
     w_context: float = 0.30             # tested: this is what keeps the wrench
     w_temporal: float = 0.15
@@ -50,7 +50,7 @@ class Config:
     # every known object.
     rejection_thresh: float = 0.38
 
-    # ── Settings for each check ───────────────────────────────────────────
+    # Settings for each check
     temporal_grace: int = 3             # first sightings aren't punished
     temporal_iou_match: float = 0.20
     temporal_center_frac: float = 0.12
@@ -78,7 +78,7 @@ class Config:
     calib_min_samples: int = 30
     calib_guard_raw_floor: float = 0.60
 
-    # ── Sky model ─────────────────────────────────────────────────────────
+    # Sky model
     trusted_region_mode: str = 'horizon_model'      # or 'fixed_bands'
     horizon_suppression: bool = True
     horizon_model_id: str = 'nvidia/segformer-b0-finetuned-ade-512-512'
@@ -88,17 +88,17 @@ class Config:
     horizon_sky_overlap: float = 0.9    # drop a box that is at least this much sky
     horizon_stride: int = 3             # live only: reuse the map for 3 frames
 
-    # ── Sky silhouettes ───────────────────────────────────────────────────
+    # Sky silhouettes
     sky_silhouette_enabled: bool = True
     sky_silhouette_min_sky_frac: float = 0.05
     sky_silhouette_dilate_patches: int = 2
     sky_silhouette_appearance_raw: float = 0.18
     sky_silhouette_dedup_iou: float = 0.3
 
-    # ── Markers ───────────────────────────────────────────────────────────
+    # Markers
     aruco_margin_px: int = 45
 
-    # ── Camera position, measured from the rover model ────────────────────
+    # Camera position, measured from the rover model
     object_pos_enabled: bool = True
     camera_hfov_deg: float = 69.0
     camera_height_m: float = 0.4155
@@ -112,7 +112,7 @@ class Config:
     object_pos_max_range_m: float = 25.0
     object_pos_edge_margin_px: int = 4
 
-    # ── Optional ground filter, see reject_gate.py before turning it on ───
+    # Optional ground filter, see reject_gate.py before turning it on
     reject_gate_enabled: bool = False
     reject_gate_backend: str = 'mobileclip'
     reject_gate_model: str = 'MobileCLIP2-S0'
@@ -134,7 +134,7 @@ class Config:
         'a photo of a dusty slope',
     ])
 
-    # ── Live mode ─────────────────────────────────────────────────────────
+    # Live mode
     camera_topics: list = field(default_factory=lambda: [
         '/cam_front/color/image_raw',
         '/cam_rear/color/image_raw',
@@ -147,7 +147,7 @@ class Config:
     live_save_every: int = 3            # save every 3rd processed frame
     trail_every_odom: int = 10          # one path point per 10 odometry messages
 
-    # ── Output ────────────────────────────────────────────────────────────
+    # Output
     output_dir: str = 'criss_output'
     run_log_enabled: bool = True
     run_log_name: str = 'run_log.jsonl'
