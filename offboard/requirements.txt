@@ -1,0 +1,10 @@
+torch
+open_clip_torch
+opencv-python
+numpy
+scipy
+pillow
+matplotlib
+reportlab
+pytest
+# Optional, for tighter crops: EdgeSAM or SAM 2, installed from their own repos.
