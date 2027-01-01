@@ -1,4 +1,4 @@
-"""Second way of finding objects: anything that sticks up into the sky.
+"""Finds anything that sticks up into the sky.
 
 DINOv3 compares texture, and a dark shape against a bright sky has almost none.
 It missed the hammer, wrench and dish for that reason. This check needs no
