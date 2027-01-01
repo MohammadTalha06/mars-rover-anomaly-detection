@@ -7,7 +7,7 @@ from dataclasses import dataclass
 class OffboardConfig:
     work_dir: str = 'offboard_output'
 
-    # ── Stage 1: drop obvious background ──────────────────────────────────
+    # Stage 1: drop obvious background
     clip_model: str = 'MobileCLIP-S1'
     clip_pretrained: str = 'datacompdr'
     encode_batch_size: int = 16
@@ -24,7 +24,7 @@ class OffboardConfig:
     # Raised from 0.24, which threw away a power drill.
     reject_threshold: float = 0.26
 
-    # ── Stage 2: merge sightings of the same object ───────────────────────
+    # Stage 2: merge sightings of the same object
     # With a position for both crops they must be close, and look alike.
     dedup_object_radius_m: float = 1.5
     dedup_object_radius_per_m: float = 0.15     # positions get worse with range
@@ -42,7 +42,7 @@ class OffboardConfig:
     pick_w_confidence: float = 0.4
     alternates_per_cluster: int = 2
 
-    # ── Stage 3: cut the crop closer to the object ────────────────────────
+    # Stage 3: cut the crop closer to the object
     tighten_enabled: bool = True
     tighten_backend: str = 'auto'               # 'auto', 'edgesam' or 'sam2'
     edgesam_checkpoint: str = os.environ.get(
@@ -53,7 +53,7 @@ class OffboardConfig:
     sam2_model_cfg: str = 'sam2_hiera_b+.yaml'
     tighten_pad_frac: float = 0.08
 
-    # ── Stage 4: name and describe with Gemini ────────────────────────────
+    # Stage 4: name and describe with Gemini
     vlm_model: str = 'gemini-flash-lite-latest'
     vlm_send_alternates: bool = True
     # Ask again before dismissing something. Answers vary from call to call.
