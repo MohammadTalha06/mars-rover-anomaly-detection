@@ -1,8 +1,7 @@
-"""Main way of finding objects: which patches don't look like the ground?
+"""Finds patches that don't look like the ground.
 
 Each frame becomes a 38 x 38 grid of DINOv3 features. Every patch is compared
-with the terrain bank, and groups of unfamiliar patches become boxes. There is
-no list of target objects anywhere.
+with the terrain bank, and groups of unfamiliar patches become boxes.
 """
 import cv2
 import numpy as np
@@ -123,7 +122,7 @@ def _candidate(bbox, score, group):
 
 def detect(image_pil, bank, models, return_heat=False, camera=None,
            sky_frac=None):
-    """Propose boxes worth checking. Meant to flag too much, not too little."""
+    """Propose boxes to check. Flags too much on purpose, later checks clean up."""
     device = models.device
     feats = extract_patch_features(image_pil, models.dino, device)
 
