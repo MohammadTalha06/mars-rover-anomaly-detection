@@ -112,7 +112,7 @@ def n_pages(path):
     return data.count(b'/Type /Page\n') + data.count(b'/Type /Page ')
 
 
-# ── The whole thing ───────────────────────────────────────────────────────
+# The whole thing
 
 def test_crops_become_a_pdf(onboard, gemini):
     gemini.replies = [answer(('object', 'satellite dish')),
@@ -153,7 +153,7 @@ def test_missing_and_broken_crops_are_kept_and_marked(onboard, tmp_path, gemini)
     assert load('clusters.json')[0]['size'] == 4
 
 
-# ── Merging ───────────────────────────────────────────────────────────────
+# Merging
 
 def crop(x=None, y=0.0, pose=(0, 0), range_m=3.0, truncated=False):
     return {'pose': {'x': pose[0], 'y': pose[1], 'yaw': 0.0},
@@ -168,7 +168,7 @@ def groups(embs, rows):
 
 
 def test_a_chain_of_lookalikes_is_not_one_object():
-    """Each crop is like its neighbour, but the ends have nothing in common.
+    """Each crop is similar to the next one, but the first and last are not.
     Joining in chains made one group of these."""
     angles = np.linspace(0, np.pi, 9)
     embs = np.stack([np.cos(angles), np.sin(angles)], 1)
@@ -208,7 +208,7 @@ def test_allowed_distance_grows_with_range():
     assert r[0, 0] < r[1, 1] < r[2, 2]
 
 
-# ── Naming ────────────────────────────────────────────────────────────────
+# Naming
 
 def test_failed_answers_are_asked_again_and_good_ones_are_not(onboard, gemini):
     gemini.replies = [answer(('object', 'dish')), OSError('no network')]
@@ -286,7 +286,7 @@ def test_too_many_requests_slows_down_then_works(monkeypatch):
     assert 'secret' not in sent[0].full_url
 
 
-# ── Report ────────────────────────────────────────────────────────────────
+# Report
 
 def test_two_objects_in_one_crop_get_their_own_maps(onboard, gemini):
     """Maps were stored per group, so the second object's map replaced the
